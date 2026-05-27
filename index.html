@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackers Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #0a0f1d;
+            --bg-sidebar: #111827;
+            --bg-chat: #1f2937;
+            --accent: #00ff66;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            display: flex;
+            width: 95vw;
+            height: 90vh;
+            background: var(--bg-sidebar);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 255, 102, 0.1);
+            border: 1px solid rgba(0, 255, 102, 0.2);
+        }
+
+        /* القائمة الجانبية */
+        .sidebar {
+            width: 30%;
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand {
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+        }
+
+        .user-profile {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+        }
+
+        /* الحقوق أسفل القائمة */
+        .credits {
+            margin-top: auto;
+            padding: 15px;
+            font-size: 11px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0d131f;
+            color: var(--text-muted);
+        }
+        .credits a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .credits a:hover {
+            text-decoration: underline;
+        }
+
+        /* منطقة الدردشة الرئيسية */
+        .chat-area {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-chat);
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* الفقاعات للرسائل */
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-incoming {
+            background: #2d3748;
+            align-self: flex-start;
+            border-top-right-radius: 2px;
+        }
+
+        .msg-outgoing {
+            background: #059669;
+            align-self: flex-end;
+            border-top-left-radius: 2px;
+        }
+
+        .msg-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .msg-time {
+            font-size: 9px;
+            align-self: flex-end;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        /* مؤشر الكتابة */
+        .typing-indicator {
+            padding: 5px 20px;
+            font-size: 12px;
+            color: var(--accent);
+            font-style: italic;
+            height: 25px;
+        }
+
+        /* صندوق الإرسال */
+        .input-area {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 14px;
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .input-area input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-send {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-send:hover {
+            background: #00cc52;
+            transform: scale(1.05);
+        }
+
+        /* شاشة الدخول الأولى */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .login-box {
+            background: var(--bg-sidebar);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
+        }
+        .login-box input {
+            padding: 12px;
+            width: 250px;
+            margin: 20px 0;
+            border-radius: 6px;
+            border: 1px solid #374151;
+            background: #1f2937;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>مرحباً بك في <span style="color: var(--accent)">Hackers Chat</span></h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 5px;">أدخل اسمك المستعار للبدء</p>
+            <input type="text" id="usernameInput" placeholder="اكتب اسمك هنا..." maxlength="15">
+            <br>
+            <button class="btn-send" onclick="joinChat()">دخول الشات</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="brand"><i class="fa-solid fa-terminal"></i> Hackers Chat</div>
+            <div class="user-profile">
+                <img id="myAvatar" src="" class="user-avatar" alt="Avatar">
+                <div>
+                    <h4 id="myUsername">المستخدم</h4>
+                    <span style="color: #00ff66; font-size: 12px;"><i class="fa-solid fa-circle animate-pulse"></i> متصل الآن</span>
+                </div>
+            </div>
+            
+            <div class="credits">
+                Created by <a href="https://www.facebook.com/horrordeath2" target="_blank">☆Mohamed Hamdy☆</a> 
+                <br>Created in Mo Studio 
+                <br>All rights reserved 2026
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="chat-header">
+                <h3><i class="fa-solid fa-comments"></i> الغرفة العامة</h3>
+                <span id="onlineCount" style="font-size: 13px; color: var(--text-muted);">جاري تحميل البيانات...</span>
+            </div>
+
+            <div class="messages-container" id="messagesContainer"></div>
+
+            <div class="typing-indicator" id="typingIndicator"></div>
+
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="اكتب رسالتك المشفرة هنا..." disabled>
+                <button class="btn-send" id="sendBtn" onclick="sendMessage()" disabled><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onChildAdded, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // إعدادات الفايربيس الخاصة بك
+        const firebaseConfig = {
+          apiKey: "AIzaSyDp8qc6rcm8bYgsbMtLokHpxM-yCRxbaeo",
+          authDomain: "mo-chat-a220a.firebaseapp.com",
+          databaseURL: "https://mo-chat-a220a-default-rtdb.firebaseio.com",
+          projectId: "mo-chat-a220a",
+          storageBucket: "mo-chat-a220a.firebasestorage.app",
+          messagingSenderId: "230251249776",
+          appId: "1:230251249776:web:4faeca649472c8f81c34b5",
+          measurementId: "G-ETNHBL42NJ"
+        };
+
+        // تهيئة فايربيس
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // متغيرات الجلسة
+        let currentUser = "";
+        let userAvatar = "";
+
+        // دالة الدخول وتثبيت الاسم
+        window.joinChat = function() {
+            const name = document.getElementById("usernameInput").value.trim();
+            if(name === "") {
+                alert("الرجاء إدخال اسم صحيح!");
+                return;
+            }
+            currentUser = name;
+            userAvatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${name}`; // توليد صورة روبوت هكر مميزة بناء على الاسم
+            
+            document.getElementById("myUsername").innerText = currentUser;
+            document.getElementById("myAvatar").src = userAvatar;
+            document.getElementById("loginOverlay").style.display = "none";
+            
+            // تفعيل حقول الإرسال
+            document.getElementById("messageInput").disabled = false;
+            document.getElementById("sendBtn").disabled = false;
+
+            // بدء الاستماع للرسائل ومؤشر الكتابة بعد الدخول
+            initChatSystem();
+        }
+
+        function initChatSystem() {
+            const messagesRef = ref(db, 'messages');
+            const typingRef = ref(db, 'typing');
+
+            // 1. الاستماع للرسائل الجديدة وعرضها فوراً
+            onChildAdded(messagesRef, (snapshot) => {
+                const data = snapshot.val();
+                displayMessage(data);
+            });
+
+            // 2. تحديث مؤشر "يكتب الآن"
+            const msgInput = document.getElementById("messageInput");
+            msgInput.addEventListener('input', () => {
+                if(msgInput.value.length > 0) {
+                    set(ref(db, 'typing/' + currentUser), true);
+                } else {
+                    set(ref(db, 'typing/' + currentUser), null);
+                }
+            });
+
+            // إزالة مؤشر الكتابة إذا أغلق المستخدم أو توقف
+            msgInput.addEventListener('blur', () => {
+                set(ref(db, 'typing/' + currentUser), null);
+            });
+
+            // عرض من يكتب حالياً
+            onValue(typingRef, (snapshot) => {
+                const typers = snapshot.val();
+                const indicator = document.getElementById("typingIndicator");
+                if(typers) {
+                    const names = Object.keys(typers).filter(name => name !== currentUser);
+                    if(names.length > 0) {
+                        indicator.innerText = `${names.join(', ')} يكتب الآن...`;
+                    } else {
+                        indicator.innerText = "";
+                    }
+                } else {
+                    indicator.innerText = "";
+                }
+            });
+        }
+
+        // دالة إرسال الرسالة إلى فايربيس
+        window.sendMessage = function() {
+            const msgInput = document.getElementById("messageInput");
+            const text = msgInput.value.trim();
+            
+            if(text === "") return;
+
+            const messagesRef = ref(db, 'messages');
+            const timeString = new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'});
+
+            push(messagesRef, {
+                sender: currentUser,
+                avatar: userAvatar,
+                message: text,
+                time: timeString
+            });
+
+            // تصفير الحقل وحذف حالة الكتابة
+            msgInput.value = "";
+            set(ref(db, 'typing/' + currentUser), null);
+        }
+
+        // دعم الإرسال عند الضغط على زر Enter
+        document.getElementById("messageInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        // دالة بناء وعرض هيكل الرسالة في الواجهة
+        function displayMessage(data) {
+            const container = document.getElementById("messagesContainer");
+            const isMe = data.sender === currentUser;
+
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `message ${isMe ? 'msg-outgoing' : 'msg-incoming'}`;
+
+            msgDiv.innerHTML = `
+                <div class="msg-meta">
+                    <span style="font-weight:bold; color:${isMe ? '#fff' : '#00ff66'}">${data.sender}</span>
+                </div>
+                <div class="msg-text">${data.message}</div>
+                <div class="msg-time">${data.time}</div>
+            `;
+
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight; // تمرير تلقائي لآخر رسالة
+        }
+
+        // محاكاة سريعة لعدد المتواجدين بالشات
+        document.getElementById("onlineCount").innerHTML = `<i class="fa-solid fa-users"></i> الغرفة نشطة حالياً`;
+    </script>
+</body>
+</html>
